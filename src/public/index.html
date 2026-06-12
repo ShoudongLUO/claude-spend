@@ -706,6 +706,71 @@
   .btn-download:hover { box-shadow: 0 4px 16px rgba(99,102,241,0.4); transform: translateY(-1px); }
   .btn-cancel { background: var(--white); border: 1px solid var(--border); color: var(--text-secondary); }
   .btn-cancel:hover { border-color: var(--border-strong); }
+
+  /* Weekly quota card */
+  .quota-card {
+    background: var(--white); border: 1px solid var(--border);
+    border-radius: var(--radius); padding: 22px 24px; margin-bottom: 24px;
+    box-shadow: var(--shadow-md);
+  }
+  .quota-card.level-warn { border-color: rgba(245,158,11,0.4); }
+  .quota-card.level-over { border-color: rgba(244,63,94,0.45); }
+  .quota-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+  .quota-title { font-size: 14px; font-weight: 700; color: var(--text); display: flex; align-items: center; gap: 8px; }
+  .quota-gear {
+    background: none; border: 1px solid var(--border); border-radius: var(--radius-xs);
+    width: 30px; height: 30px; cursor: pointer; color: var(--text-secondary);
+    display: inline-flex; align-items: center; justify-content: center; transition: all 0.2s;
+  }
+  .quota-gear:hover { border-color: var(--border-strong); color: var(--indigo); }
+  .quota-gear svg { width: 16px; height: 16px; }
+  .quota-numbers { display: flex; align-items: baseline; gap: 10px; margin: 14px 0 8px; }
+  .quota-used { font-size: 26px; font-weight: 800; letter-spacing: -0.02em; }
+  .quota-limit { font-size: 14px; color: var(--text-secondary); }
+  .quota-pct { margin-left: auto; font-size: 22px; font-weight: 800; letter-spacing: -0.02em; }
+  .quota-bar { height: 12px; border-radius: 999px; background: rgba(0,0,0,0.06); overflow: hidden; }
+  .quota-bar-fill { height: 100%; border-radius: 999px; transition: width 0.5s ease, background 0.3s; }
+  .level-ok .quota-used, .level-ok .quota-pct { color: var(--emerald); }
+  .level-ok .quota-bar-fill { background: var(--emerald); }
+  .level-warn .quota-used, .level-warn .quota-pct { color: var(--amber); }
+  .level-warn .quota-bar-fill { background: var(--amber); }
+  .level-over .quota-used, .level-over .quota-pct { color: var(--rose); }
+  .level-over .quota-bar-fill { background: var(--rose); }
+  .quota-banner {
+    margin-top: 14px; padding: 10px 14px; border-radius: var(--radius-sm);
+    font-size: 13px; font-weight: 600; display: flex; align-items: center; gap: 8px;
+  }
+  .level-warn .quota-banner { background: rgba(245,158,11,0.1); color: #B45309; }
+  .level-over .quota-banner { background: rgba(244,63,94,0.1); color: #BE123C; }
+  .quota-sub { font-size: 12px; color: var(--text-secondary); margin-top: 10px; }
+  .quota-empty { display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
+  .quota-empty-text { font-size: 13px; color: var(--text-secondary); }
+  .quota-set-btn {
+    background: var(--gradient-main); color: white; border: none; cursor: pointer;
+    padding: 9px 18px; border-radius: var(--radius-sm); font-size: 13px; font-weight: 600;
+    font-family: var(--font); box-shadow: 0 2px 8px rgba(99,102,241,0.25); transition: all 0.2s;
+  }
+  .quota-set-btn:hover { box-shadow: 0 4px 16px rgba(99,102,241,0.4); transform: translateY(-1px); }
+  .quota-form { margin-top: 16px; padding-top: 16px; border-top: 1px solid var(--border); }
+  .quota-form-row { display: flex; gap: 16px; flex-wrap: wrap; align-items: flex-end; }
+  .quota-field { display: flex; flex-direction: column; gap: 6px; }
+  .quota-field label { font-size: 12px; font-weight: 600; color: var(--text-secondary); }
+  .quota-field input {
+    padding: 8px 12px; border: 1px solid var(--border-strong); border-radius: var(--radius-xs);
+    font-size: 14px; font-family: var(--font); width: 180px; color: var(--text);
+  }
+  .quota-field input:focus { outline: none; border-color: var(--indigo); }
+  .quota-field .unit-hint { font-size: 11px; color: var(--text-secondary); font-weight: 400; }
+  .quota-form-actions { display: flex; gap: 10px; margin-top: 14px; align-items: center; }
+  .quota-save { background: var(--gradient-main); color: white; border: none; }
+  .quota-save:hover { box-shadow: 0 4px 16px rgba(99,102,241,0.4); transform: translateY(-1px); }
+  .quota-form-actions button {
+    padding: 8px 18px; border-radius: var(--radius-sm); font-size: 13px; font-weight: 600;
+    cursor: pointer; font-family: var(--font); transition: all 0.2s;
+  }
+  .quota-clear { background: var(--white); border: 1px solid var(--border); color: var(--text-secondary); }
+  .quota-clear:hover { border-color: var(--rose); color: var(--rose); }
+  .quota-error { font-size: 12px; color: var(--rose); font-weight: 600; }
 </style>
 </head>
 <body>
@@ -816,6 +881,9 @@
       </div>
     </div>
   </div>
+
+  <!-- Weekly quota -->
+  <div id="quotaCard" class="quota-card animate delay-1" style="display:none"></div>
 
   <!-- Stats -->
   <div class="stats-row" id="statsRow"></div>
@@ -1110,6 +1178,7 @@ function render() {
   document.getElementById('loading').style.display = 'none';
   document.getElementById('app').style.display = 'block';
   renderWarnings();
+  renderQuota();
   renderStats();
   renderInsights();
   renderDailyChart();
@@ -1117,6 +1186,159 @@ function render() {
   // renderProjectBreakdown(); // temporarily disabled
   renderTopPrompts();
   renderSessions();
+}
+
+// ---- Weekly quota (rolling 7 days, user-defined token limit) ----
+const QUOTA_KEY = 'claude-spend:quota';
+const QUOTA_WINDOW_DAYS = 7;
+let quotaFormOpen = false;
+
+// Read settings from localStorage. Returns a safe default if missing/corrupt
+// (e.g. private mode or hand-edited JSON) -- never throws.
+function loadQuota() {
+  try {
+    const raw = localStorage.getItem(QUOTA_KEY);
+    if (!raw) return { weeklyTokenLimit: null, alertThresholdPct: 80, enabled: false };
+    const o = JSON.parse(raw);
+    const limit = Number(o.weeklyTokenLimit);
+    const pct = Number(o.alertThresholdPct);
+    return {
+      weeklyTokenLimit: Number.isFinite(limit) && limit > 0 ? limit : null,
+      alertThresholdPct: Number.isFinite(pct) && pct >= 1 && pct <= 100 ? pct : 80,
+      enabled: !!o.enabled,
+    };
+  } catch {
+    return { weeklyTokenLimit: null, alertThresholdPct: 80, enabled: false };
+  }
+}
+
+function saveQuota(q) {
+  try { localStorage.setItem(QUOTA_KEY, JSON.stringify(q)); } catch {}
+}
+
+// Sum totalTokens over the most recent QUOTA_WINDOW_DAYS calendar days
+// (inclusive of today), independent of the top date-range selector.
+function rollingWindowTokens() {
+  const days = (DATA && DATA.dailyUsage) || [];
+  if (!days.length) return { used: 0, hasData: false };
+  const cutoff = new Date();
+  cutoff.setHours(0, 0, 0, 0);
+  cutoff.setDate(cutoff.getDate() - (QUOTA_WINDOW_DAYS - 1));
+  let used = 0, hasData = false;
+  for (const d of days) {
+    const dt = new Date(d.date + 'T00:00:00');
+    if (!isNaN(dt.getTime()) && dt >= cutoff) { used += d.totalTokens || 0; hasData = true; }
+  }
+  return { used, hasData };
+}
+
+function openQuotaForm() { quotaFormOpen = true; renderQuota(); }
+function closeQuotaForm() { quotaFormOpen = false; renderQuota(); }
+
+function saveQuotaForm() {
+  const limitRaw = document.getElementById('quotaLimitInput').value.trim();
+  const pctRaw = document.getElementById('quotaPctInput').value.trim();
+  const errEl = document.getElementById('quotaFormError');
+  const limit = Number(limitRaw);
+  const pct = Number(pctRaw);
+  if (!Number.isFinite(limit) || limit <= 0) {
+    errEl.textContent = 'Weekly limit must be a positive number.'; return;
+  }
+  if (!Number.isFinite(pct) || pct < 1 || pct > 100) {
+    errEl.textContent = 'Alert threshold must be between 1 and 100.'; return;
+  }
+  saveQuota({ weeklyTokenLimit: Math.round(limit), alertThresholdPct: Math.round(pct), enabled: true });
+  quotaFormOpen = false;
+  renderQuota();
+}
+
+function clearQuota() {
+  saveQuota({ weeklyTokenLimit: null, alertThresholdPct: 80, enabled: false });
+  quotaFormOpen = false;
+  renderQuota();
+}
+
+function quotaFormHtml(q) {
+  const limitVal = q.weeklyTokenLimit != null ? q.weeklyTokenLimit : '';
+  return `
+    <div class="quota-form">
+      <div class="quota-form-row">
+        <div class="quota-field">
+          <label for="quotaLimitInput">Weekly token limit</label>
+          <input id="quotaLimitInput" type="number" min="1" step="1000000" value="${limitVal}" placeholder="e.g. 50000000">
+          <span class="unit-hint">Total tokens allowed per rolling 7 days</span>
+        </div>
+        <div class="quota-field">
+          <label for="quotaPctInput">Alert at (%)</label>
+          <input id="quotaPctInput" type="number" min="1" max="100" step="1" value="${q.alertThresholdPct}">
+          <span class="unit-hint">Warn when usage reaches this percentage</span>
+        </div>
+      </div>
+      <div class="quota-form-actions">
+        <button class="quota-save" onclick="saveQuotaForm()">Save</button>
+        <button class="quota-clear" onclick="${q.weeklyTokenLimit != null ? 'clearQuota()' : 'closeQuotaForm()'}">${q.weeklyTokenLimit != null ? 'Clear' : 'Cancel'}</button>
+        <span class="quota-error" id="quotaFormError"></span>
+      </div>
+    </div>`;
+}
+
+function renderQuota() {
+  const card = document.getElementById('quotaCard');
+  if (!card) return;
+  const q = loadQuota();
+
+  // No limit configured yet -> guidance + optional form
+  if (q.weeklyTokenLimit == null || !q.enabled) {
+    card.style.display = 'block';
+    card.className = 'quota-card animate delay-1';
+    card.innerHTML = `
+      <div class="quota-empty">
+        <div>
+          <div class="quota-title">Weekly quota <span class="quota-sub" style="margin:0">(rolling 7 days)</span></div>
+          <div class="quota-empty-text">Set a weekly token budget to track how much of it you've used and get an alert when you're close.</div>
+        </div>
+        ${quotaFormOpen ? '' : '<button class="quota-set-btn" onclick="openQuotaForm()">Set weekly quota</button>'}
+      </div>
+      ${quotaFormOpen ? quotaFormHtml(q) : ''}`;
+    return;
+  }
+
+  const { used, hasData } = rollingWindowTokens();
+  const limit = q.weeklyTokenLimit;
+  const pct = limit > 0 ? (used / limit) * 100 : 0;
+  const fillPct = Math.min(pct, 100);
+
+  let level = 'ok';
+  if (pct >= 100) level = 'over';
+  else if (pct >= q.alertThresholdPct) level = 'warn';
+
+  card.style.display = 'block';
+  card.className = `quota-card animate delay-1 level-${level}`;
+
+  let banner = '';
+  if (level === 'warn') banner = `<div class="quota-banner">&#9888;&#65039; You've used ${pct.toFixed(0)}% of your weekly quota.</div>`;
+  else if (level === 'over') banner = `<div class="quota-banner">&#128680; You've exceeded your weekly quota (${pct.toFixed(0)}%).</div>`;
+
+  const subText = hasData
+    ? `Threshold alert at ${q.alertThresholdPct}% &middot; resets as the 7-day window rolls forward`
+    : 'No usage in the last 7 days.';
+
+  card.innerHTML = `
+    <div class="quota-head">
+      <div class="quota-title">Weekly quota <span class="quota-sub" style="margin:0">(rolling 7 days)</span></div>
+      <button class="quota-gear" title="Edit quota" onclick="openQuotaForm()">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+      </button>
+    </div>
+    <div class="quota-numbers">
+      <span class="quota-used">${fmt(used)}</span>
+      <span class="quota-limit">/ ${fmt(limit)} tokens</span>
+      <span class="quota-pct">${pct.toFixed(0)}%</span>
+    </div>
+    <div class="quota-bar"><div class="quota-bar-fill" style="width:${fillPct}%"></div></div>
+    ${banner}
+    <div class="quota-sub">${subText}</div>
+    ${quotaFormOpen ? quotaFormHtml(q) : ''}`;
 }
 
 // Stats
